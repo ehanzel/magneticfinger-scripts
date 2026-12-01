@@ -24,6 +24,18 @@ function sizeRow(s) {
 return '<div class="mfb-sz"><b>' + s[0] + "</b> &middot; Ring " + s[1] + "&ndash;" + s[2] + "<br>" + s[3].toFixed(2) + "&ndash;" + s[4].toFixed(2) + "\" (" + s[5].toFixed(1) + "&ndash;" + s[6].toFixed(1) + " mm)<br><i>" + s[7] + "</i></div>";
 }
 function sizeChart() { return '<div class="mfb-card">' + SZ.map(sizeRow).join("") + "</div>"; }
+// Magnetic Finger Glove sizes (hand circumference just below the knuckles): [name, in lo, in hi, cm lo, cm hi]
+var GS = [["M", 8, 9, 20, 23], ["L", 9, 10, 23, 25], ["XL", 10, 11, 25, 28], ["XXL", 11, 12, 28, 30]];
+var GIMG = "https://cdn.prod.website-files.com/686586e79fa8d8fcc4431441/6b0e0e0fa44c99df617b5c5c_Glove%20Sizing%20Guide%20%E2%80%94%201080%20square%401x";
+function gloveChart() {
+return '<a href="' + GIMG + '.png" target="_blank" rel="noopener"><img class="mfb-img" src="' + GIMG + '-p-500.png" alt="Magnetic Finger Glove sizing guide"></a><div class="mfb-card">' + GS.map(function (g) { return '<div class="mfb-sz"><b>' + g[0] + "</b> &middot; " + g[1] + "&ndash;" + g[2] + "\" (" + g[3] + "&ndash;" + g[4] + " cm)</div>"; }).join("") + "</div>";
+}
+// pick a glove size from hand circumference; v in inches. On a line between sizes, go up.
+function pickGlove(v, unit) {
+if (v < GS[0][1] * 0.95) return "That's smaller than our smallest glove (M, 8&ndash;9\" around the hand). Please " + link("/contact", "contact us") + " and we'll help you choose.";
+for (var i = 0; i < GS.length; i++) if (v < GS[i][2] || (i === GS.length - 1 && v <= GS[i][2])) return "Your hand measures " + unit + ", so go with the <b>" + GS[i][0] + "</b> glove (" + GS[i][1] + "&ndash;" + GS[i][2] + "\" / " + GS[i][3] + "&ndash;" + GS[i][4] + " cm)." + (i > 0 && v === GS[i][1] ? " You're right on the line, so I went with the larger size." : "");
+return "That's larger than our biggest glove (XXL, up to 12\" / 30 cm). Please " + link("/contact", "contact us") + " and we'll help.";
+}
 // pick a size from a measurement; idx 1=ring, 4=inches, 6=mm (upper bounds). Between sizes rounds up.
 function pickSize(v, idx, unit) {
 var lo = SZ[0][idx - 1];
@@ -33,6 +45,10 @@ return "That's larger than our biggest size (XXXL, up to ring 16 / 3.05\"). Plea
 }
 function measureIntent(s) {
 var m;
+if ((m = s.match(/(\d{2}(?:\.\d+)?)\s*(cm|centimet)/)) && +m[1] >= 16 && +m[1] <= 34) return pickGlove(+m[1] / 2.54, m[1] + " cm");
+if ((m = s.match(/(\d{3})\s*(mm|millimet)/)) && +m[1] >= 160 && +m[1] <= 340) return pickGlove(+m[1] / 25.4, m[1] + " mm");
+if (((m = s.match(/(\d{1,2}(?:\.\d+)?)\s*("|inch)/)) || (m = s.match(/(\d{1,2}\.\d+)\s*in\b/))) && +m[1] >= 6.5 && +m[1] <= 13.5) return pickGlove(+m[1], m[1] + "\"");
+if (/glove|hand|palm/.test(s) && (m = s.match(/(\d{1,2}(?:\.\d+)?)/)) && +m[1] >= 6.5 && +m[1] <= 13.5) return pickGlove(+m[1], m[1] + "\"");
 if ((m = s.match(/(\d{2}(?:\.\d+)?)\s*(mm|millimet)/)) && +m[1] >= 45 && +m[1] <= 110) return pickSize(parseFloat(m[1]), 6, m[1] + " mm");
 if (((m = s.match(/(\d(?:\.\d+)?)\s*("|inch)/)) || (m = s.match(/(\d\.\d+)\s*in\b/))) && +m[1] >= 1.8 && +m[1] <= 4.5) return pickSize(parseFloat(m[1]), 4, m[1] + "\"");
 if ((m = s.match(/(?:ring|size)\D{0,6}(\d{1,2}(?:\.\d+)?)/)) || (m = s.match(/(\d{1,2}(?:\.\d+)?)\s*ring/))) {
@@ -66,6 +82,9 @@ contact: { t: "The fastest way to reach us is the form on our " + link("/contact
 history: { t: "The Magnetic Finger was invented by a classic car enthusiast who was tired of dropping parts in the garage. It's patented and has been featured on TV, radio and in the press. Read the story on " + link("/the-history", "The History") + " page.", q: ["Which one is right for me?", "Something else"] },
 safety: { t: "These are strong magnets. If you have a pacemaker or other implanted medical device, check with your doctor before use. Keep them away from credit cards, phones and other magnet-sensitive items, and away from small children.", q: ["How does it work?", "Something else"] },
 fit: { t: "Magnetic Finger sizes follow standard US ring sizes. Measure around the <b>widest part of your knuckle</b> on the pointer finger of the hand you'll use it on:" + "{sizes}" + "Between sizes? Go with the larger one so it slides over your knuckle. You can also type your ring size or measurement (like \"ring size 12\" or \"68 mm\") and I'll pick the size for you.", q: ["How do I measure?", "Which one is right for me?", "Something else"] },
+sizewhich: { t: "Happy to help with sizing! Which one are you buying?<br>&bull; <b>Magnetic Finger</b> (single finger: Original, Frontal Assault, Heavyweight, Lightweight): sized by <b>ring size</b><br>&bull; <b>Magnetic Finger Glove</b> (full glove, in the " + link("/product/full-house", "Full House") + " pack): sized by <b>hand size</b>", q: ["Finger size (ring)", "Glove size (hand)"] },
+gfit: { t: "The Magnetic Finger Glove is sized by hand. Wrap a tape measure around your <b>dominant hand, just below the knuckles</b>, then match it to your size:" + "{gloves}" + "Type your measurement (like \"9.5 inches\" or \"24 cm\") and I'll pick the size for you. Measure twice, grip once!", q: ["How do I measure my hand?", "Finger size (ring)", "Something else"] },
+gmeasure: { t: "To measure your hand for the glove:<br>1. Use your <b>dominant hand</b> (the one you work with).<br>2. Wrap a soft tape measure (or a piece of string) around your palm, <b>just below the knuckles</b>, leaving your thumb out.<br>3. Read the measurement in inches or cm. With string, mark it and lay it against a ruler.<br>4. Type the number here and I'll match your size.", q: ["Glove size chart", "Something else"] },
 measure: { t: "Quick way to measure:<br>1. Use the pointer finger on the hand you'll wear it on. On your dominant hand it's usually bigger.<br>2. Wrap a strip of paper or string around the <b>widest part of the knuckle</b>, not the base of the finger.<br>3. Mark where it overlaps, lay it flat and measure in inches or mm.<br>4. Type the number here and I'll match your size. If you already know your ring size, just type that.", q: ["Show the size chart", "Something else"] },
 discount: { t: "We sometimes run partner offers with special codes. Any current deal will be shown on the site or at checkout. For other questions about pricing, " + link("/contact", "contact us") + ".", q: ["Prices & packs", "Something else"] },
 thanks: { t: "You're welcome! Anything else?", q: MAIN },
@@ -78,7 +97,8 @@ var BTN = {
 "screws & nuts in tight spots": "r_orig", "reaching straight into deep holes": "r_fa", "heavy bolts / lug nuts / diesel": "r_hw",
 "tiny screws, watches, electronics": "r_lw", "a bit of everything": "r_all",
 "private label details": "pl", "what can i customize?": "pl_custom", "packaging requirements": "pl_pack", "minimum order": "pl_moq", "start a private label order": "pl_start",
-"how do i measure?": "measure", "show the size chart": "fit"
+"how do i measure?": "measure", "show the size chart": "fit",
+"finger size (ring)": "fit", "glove size (hand)": "gfit", "glove size chart": "gfit", "how do i measure my hand?": "gmeasure"
 };
 var KW = [
 ["thank", "thanks"],
@@ -89,12 +109,15 @@ var KW = [
 ["my order|order status|where is my|track", "ship"], ["pacemaker|safe|danger|child|kid|credit card", "safety"],
 ["lug|diesel|tractor|heavy|cylinder|big bolt", "r_hw"], ["watch|tiny|small screw|electronic|battery|washer|delicate|lightweight|light weight", "r_lw"],
 ["frontal|straight|deep hole|forward", "r_fa"],
+["(glove|hand(?!y)|palm).*(size|siz|fit|measur|big|small|tight|loose)|(size|siz|fit|measur).*(glove|hand(?!y)|palm)", "gfit"],
+["ring|knuckle|finger.*(size|fit|measur)|(size|fit|measur).*finger", "fit"],
+["size|sizing|fit|stretch|too (big|small|tight|loose)|measur", "sizewhich"],
 ["which|recommend|best|choose|right for|difference|compare|should i", "pick"],
 ["ship|deliver|track|arriv", "ship"], ["return|refund|exchange|damag|broken|cancel", "ship"],
 ["wholesale|retail|store|distribut|bulk|brand", "whole"],
 ["code|coupon|discount|promo|sale|deal", "discount"],
 ["price|cost|how much|\\$|pack|bundle|buy|order|shop|full house|mechanic|handyman", "prices"],
-["size|fit|hand|left|right|stretch|glove|knuckle|ring|too (big|small|tight|loose)", "fit"],
+["glove", "sizewhich"], ["left|right", "fit"],
 ["how.*work|what is|stainless|alumin|brass|copper|metal|magnet|strong", "how"],
 ["history|invent|founder|patent|tv|story", "history"],
 ["contact|email|phone|call|human|person|support|service|help", "contact"],
@@ -127,7 +150,7 @@ var css = "#mfb-btn{position:fixed;right:20px;bottom:18px;width:76px;height:76px
 ".mfb-bot{background:#fff;border:1px solid #e3e3e3;align-self:flex-start;border-bottom-left-radius:4px}" +
 ".mfb-me{background:#000;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}" +
 ".mfb-m a{color:#000;font-weight:600;text-decoration:underline}" +
-".mfb-card{border:1px solid #e3e3e3;border-radius:8px;padding:8px 10px;margin:6px 0;background:#fafafa;font-size:14px}.mfb-price{font-weight:700}.mfb-sz{padding:6px 0;border-bottom:1px solid #e3e3e3}.mfb-sz:last-child{border-bottom:0}.mfb-sz i{color:#555}" +
+".mfb-card{border:1px solid #e3e3e3;border-radius:8px;padding:8px 10px;margin:6px 0;background:#fafafa;font-size:14px}.mfb-price{font-weight:700}.mfb-sz{padding:6px 0;border-bottom:1px solid #e3e3e3}.mfb-sz:last-child{border-bottom:0}.mfb-sz i{color:#555}.mfb-img{display:block;width:100%;border-radius:8px;margin:6px 0}" +
 ".mfb-q{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start}" +
 ".mfb-q button{background:#fff;border:1.5px solid #000;color:#000;border-radius:16px;padding:6px 11px;font-size:13px;cursor:pointer;font-family:inherit}" +
 ".mfb-q button:hover{background:#000;color:#fff}" +
@@ -159,7 +182,7 @@ var ty = document.createElement("div"); ty.className = "mfb-m mfb-bot mfb-typing
 setTimeout(function () {
 ty.remove();
 var d = document.createElement("div"); d.className = "mfb-m mfb-bot";
-d.innerHTML = r.t.replace(/\{(\w+)\}/g, function (_, k) { return k === "sizes" ? sizeChart() : P[k] ? card(k) : ""; });
+d.innerHTML = r.t.replace(/\{(\w+)\}/g, function (_, k) { return k === "sizes" ? sizeChart() : k === "gloves" ? gloveChart() : P[k] ? card(k) : ""; });
 log.appendChild(d);
 if (r.q && r.q.length) {
 var q = document.createElement("div"); q.className = "mfb-q";
