@@ -30,10 +30,15 @@ var GIMG = "https://cdn.prod.website-files.com/686586e79fa8d8fcc4431441/6b0e0e0f
 function gloveChart() {
 return '<a href="' + GIMG + '.png" target="_blank" rel="noopener"><img class="mfb-img" src="' + GIMG + '-p-500.png" alt="Magnetic Finger Glove sizing guide"></a><div class="mfb-card">' + GS.map(function (g) { return '<div class="mfb-sz"><b>' + g[0] + "</b> &middot; " + g[1] + "&ndash;" + g[2] + "\" (" + g[3] + "&ndash;" + g[4] + " cm)</div>"; }).join("") + "</div>";
 }
-// pick a glove size from hand circumference; v in inches. On a line between sizes, go up.
-function pickGlove(v, unit) {
-if (v < GS[0][1] * 0.95) return "That's smaller than our smallest glove (M, 8&ndash;9\" around the hand). Please " + link("/contact", "contact us") + " and we'll help you choose.";
-for (var i = 0; i < GS.length; i++) if (v < GS[i][2] || (i === GS.length - 1 && v <= GS[i][2])) return "Your hand measures " + unit + ", so go with the <b>" + GS[i][0] + "</b> glove (" + GS[i][1] + "&ndash;" + GS[i][2] + "\" / " + GS[i][3] + "&ndash;" + GS[i][4] + " cm)." + (i > 0 && v === GS[i][1] ? " You're right on the line, so I went with the larger size." : "");
+// pick a glove size from hand circumference; cm=true uses the chart's cm column, otherwise inches. On a boundary, recommend sizing up.
+function pickGlove(v, cm, unit) {
+var lo = cm ? 3 : 1, hi = cm ? 4 : 2;
+var rng = function (g) { return " glove (" + g[1] + "&ndash;" + g[2] + "\" / " + g[3] + "&ndash;" + g[4] + " cm)"; };
+if (v < GS[0][lo] * 0.95) return "That's smaller than our smallest glove (M, 8&ndash;9\" / 20&ndash;23 cm around the hand). Please " + link("/contact", "contact us") + " and we'll help you choose.";
+for (var i = 0; i < GS.length; i++) if (v < GS[i][hi] || (i === GS.length - 1 && v <= GS[i][hi])) {
+if (i > 0 && Math.abs(v - GS[i][lo]) < 0.05) return "Your hand measures " + unit + ", which is right on the boundary between <b>" + GS[i - 1][0] + "</b> and <b>" + GS[i][0] + "</b>. We recommend sizing up to the <b>" + GS[i][0] + "</b>" + rng(GS[i]) + " for comfort.";
+return "Your hand measures " + unit + ", so go with the <b>" + GS[i][0] + "</b>" + rng(GS[i]) + ".";
+}
 return "That's larger than our biggest glove (XXL, up to 12\" / 30 cm). Please " + link("/contact", "contact us") + " and we'll help.";
 }
 // pick a size from a measurement; idx 1=ring, 4=inches, 6=mm (upper bounds). Between sizes rounds up.
@@ -45,10 +50,10 @@ return "That's larger than our biggest size (XXXL, up to ring 16 / 3.05\"). Plea
 }
 function measureIntent(s) {
 var m;
-if ((m = s.match(/(\d{2}(?:\.\d+)?)\s*(cm|centimet)/)) && +m[1] >= 16 && +m[1] <= 34) return pickGlove(+m[1] / 2.54, m[1] + " cm");
-if ((m = s.match(/(\d{3})\s*(mm|millimet)/)) && +m[1] >= 160 && +m[1] <= 340) return pickGlove(+m[1] / 25.4, m[1] + " mm");
-if (((m = s.match(/(\d{1,2}(?:\.\d+)?)\s*("|inch)/)) || (m = s.match(/(\d{1,2}\.\d+)\s*in\b/))) && +m[1] >= 6.5 && +m[1] <= 13.5) return pickGlove(+m[1], m[1] + "\"");
-if (/glove|hand|palm/.test(s) && (m = s.match(/(\d{1,2}(?:\.\d+)?)/)) && +m[1] >= 6.5 && +m[1] <= 13.5) return pickGlove(+m[1], m[1] + "\"");
+if ((m = s.match(/(\d{2}(?:\.\d+)?)\s*(cm|centimet)/)) && +m[1] >= 16 && +m[1] <= 34) return pickGlove(+m[1], true, m[1] + " cm");
+if ((m = s.match(/(\d{3})\s*(mm|millimet)/)) && +m[1] >= 160 && +m[1] <= 340) return pickGlove(+m[1] / 10, true, m[1] + " mm");
+if (((m = s.match(/(\d{1,2}(?:\.\d+)?)\s*("|inch)/)) || (m = s.match(/(\d{1,2}\.\d+)\s*in\b/))) && +m[1] >= 6.5 && +m[1] <= 13.5) return pickGlove(+m[1], false, m[1] + "\"");
+if (/glove|hand|palm/.test(s) && (m = s.match(/(\d{1,2}(?:\.\d+)?)/)) && +m[1] >= 6.5 && +m[1] <= 13.5) return pickGlove(+m[1], false, m[1] + "\"");
 if ((m = s.match(/(\d{2}(?:\.\d+)?)\s*(mm|millimet)/)) && +m[1] >= 45 && +m[1] <= 110) return pickSize(parseFloat(m[1]), 6, m[1] + " mm");
 if (((m = s.match(/(\d(?:\.\d+)?)\s*("|inch)/)) || (m = s.match(/(\d\.\d+)\s*in\b/))) && +m[1] >= 1.8 && +m[1] <= 4.5) return pickSize(parseFloat(m[1]), 4, m[1] + "\"");
 if ((m = s.match(/(?:ring|size)\D{0,6}(\d{1,2}(?:\.\d+)?)/)) || (m = s.match(/(\d{1,2}(?:\.\d+)?)\s*ring/))) {
@@ -83,7 +88,7 @@ history: { t: "The Magnetic Finger was invented by a classic car enthusiast who 
 safety: { t: "These are strong magnets. If you have a pacemaker or other implanted medical device, check with your doctor before use. Keep them away from credit cards, phones and other magnet-sensitive items, and away from small children.", q: ["How does it work?", "Something else"] },
 fit: { t: "Magnetic Finger sizes follow standard US ring sizes. Measure around the <b>widest part of your knuckle</b> on the pointer finger of the hand you'll use it on:" + "{sizes}" + "Between sizes? Go with the larger one so it slides over your knuckle. You can also type your ring size or measurement (like \"ring size 12\" or \"68 mm\") and I'll pick the size for you.", q: ["How do I measure?", "Which one is right for me?", "Something else"] },
 sizewhich: { t: "Happy to help with sizing! Which one are you buying?<br>&bull; <b>Magnetic Finger</b> (single finger: Original, Frontal Assault, Heavyweight, Lightweight): sized by <b>ring size</b><br>&bull; <b>Magnetic Finger Glove</b> (full glove, in the " + link("/product/full-house", "Full House") + " pack): sized by <b>hand size</b>", q: ["Finger size (ring)", "Glove size (hand)"] },
-gfit: { t: "The Magnetic Finger Glove is sized by hand. Wrap a tape measure around your <b>dominant hand, just below the knuckles</b>, then match it to your size:" + "{gloves}" + "Type your measurement (like \"9.5 inches\" or \"24 cm\") and I'll pick the size for you. Measure twice, grip once!", q: ["How do I measure my hand?", "Finger size (ring)", "Something else"] },
+gfit: { t: "The Magnetic Finger Glove is sized by hand. Wrap a tape measure around your <b>dominant hand, just below the knuckles</b>, then match it to your size:" + "{gloves}" + "Right on the boundary between two sizes? We recommend sizing up for comfort. Type your measurement (like \"9.5 inches\" or \"24 cm\") and I'll pick the size for you. Measure twice, grip once!", q: ["How do I measure my hand?", "Finger size (ring)", "Something else"] },
 gmeasure: { t: "To measure your hand for the glove:<br>1. Use your <b>dominant hand</b> (the one you work with).<br>2. Wrap a soft tape measure (or a piece of string) around your palm, <b>just below the knuckles</b>, leaving your thumb out.<br>3. Read the measurement in inches or cm. With string, mark it and lay it against a ruler.<br>4. Type the number here and I'll match your size.", q: ["Glove size chart", "Something else"] },
 measure: { t: "Quick way to measure:<br>1. Use the pointer finger on the hand you'll wear it on. On your dominant hand it's usually bigger.<br>2. Wrap a strip of paper or string around the <b>widest part of the knuckle</b>, not the base of the finger.<br>3. Mark where it overlaps, lay it flat and measure in inches or mm.<br>4. Type the number here and I'll match your size. If you already know your ring size, just type that.", q: ["Show the size chart", "Something else"] },
 discount: { t: "We sometimes run partner offers with special codes. Any current deal will be shown on the site or at checkout. For other questions about pricing, " + link("/contact", "contact us") + ".", q: ["Prices & packs", "Something else"] },
