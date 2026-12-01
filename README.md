@@ -45,3 +45,4 @@ Because the site is pinned to a commit, editing the repo never changes the live 
 - **Loader 1.1.0** (Oct 31): loads chatbot, free-shipping popup and cart reminder async, pinned to commit 7850a0e.
 - **Loader 1.3.0** (Nov 20, registered in Webflow only): same as 1.2.0, plus skips the free-shipping popup during Black Friday/Cyber Week (Nov 21 – Dec 5, 2026).
 - **Loader 1.4.0** (Dec 1): chatbot v1.4 (glove size Q&A with the Glove Sizing Guide image and a hand-size finder; generic "what size?" asks finger vs glove). Pinned to 212a53c; keeps the Black Friday rule.
+- **Loader 1.4.1** (Dec 1): chatbot v1.4.1. On a glove-size boundary the bot says so and recommends sizing up for comfort; cm/mm input uses the chart's cm column. Pinned to 5ccdde7.
