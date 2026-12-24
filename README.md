@@ -10,7 +10,7 @@ Custom code for the Magnetic Finger Webflow site (magneticfinger.com). Webflow l
 |---|---|---|
 | `loader.js` | The only script registered in Webflow (as "MFAsyncLoader"). Loads the chatbot and free-shipping popup **async** from jsDelivr, pinned to a commit, with integrity hashes, so they never slow down the page or the store. | Every page |
 | `chatbot/chatbot.js` | "Need a hand?" chat helper (product picker, finger ring-size and glove hand-size charts, shipping, wholesale/private label) | Every page |
-| `popups/free-shipping-popup.js` | "Want free shipping?" prompt when the cart is under $50 and has no multipack | Every page (cart) |
+| `popups/free-shipping-popup.js` | "Want free shipping?" prompt when the cart is under $50 (US) — Canada free at $60+ | Every page (cart) |
 | `popups/cart-reminder.js` | "Still thinking it over? You left X in your cart" note, bottom-left, for visitors who come back after 30+ minutes with items still in their cart. At most once a day; never on checkout/confirmation pages. Add `?mfcr=test` to any URL to force it. | Every page (via loader) |
 | `custom-code/checkout-head.html` | Copy of the checkout page's **Head** code: shows "Calculating your total…" instead of Webflow's $0.00 placeholder while the order summary loads. | Checkout page |
 | `popups/checkout-shipping-note.js` | Free-shipping note under the discount box on checkout | Checkout page |
